@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayaan's RGB Controller</title>
+
+  <style>
+    body {
+      background: #10101c;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 25px;
+    }
+
+    h1 {
+      color: #00e5ff;
+    }
+
+    button {
+      width: 42%;
+      padding: 18px 8px;
+      margin: 8px;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .red { background: #ff3333; color: white; }
+    .green { background: #20d66b; color: black; }
+    .blue { background: #3478ff; color: white; }
+    .yellow { background: #ffe600; }
+    .purple { background: #a64dff; color: white; }
+    .cyan { background: #00e5ff; }
+    .white { background: white; }
+    .off { background: #444; color: white; }
+
+    #connect {
+      width: 90%;
+      background: #00d5c0;
+      color: black;
+      margin-bottom: 20px;
+    }
+
+    #status {
+      color: #aaa;
+      margin: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>AYAAN'S RGB HUB</h1>
+  <p>ESP32-S3 Bluetooth LED Controller</p>
+
+  <button id="connect" onclick="connectBLE()">
+    CONNECT ESP32
+  </button>
+
+  <p id="status">Disconnected</p>
+
+  <div>
+    <button class="red" onclick="sendCommand('RED')">RED</button>
+    <button class="green" onclick="sendCommand('GREEN')">GREEN</button>
+    <button class="blue" onclick="sendCommand('BLUE')">BLUE</button>
+    <button class="yellow" onclick="sendCommand('YELLOW')">YELLOW</button>
+    <button class="purple" onclick="sendCommand('PURPLE')">PURPLE</button>
+    <button class="cyan" onclick="sendCommand('CYAN')">CYAN</button>
+    <button class="white" onclick="sendCommand('WHITE')">WHITE</button>
+    <button class="off" onclick="sendCommand('OFF')">OFF</button>
+  </div>
+
+<script>
+const SERVICE_UUID =
+  "12345678-1234-1234-1234-1234567890ab";
+
+const CHARACTERISTIC_UUID =
+  "abcdefab-1234-1234-1234-abcdefabcdef";
+
+let characteristic = null;
+let device = null;
+
+async function connectBLE() {
+  try {
+    document.getElementById("status").innerText =
+      "Searching for ESP32...";
+
+    device = await navigator.bluetooth.requestDevice({
+      filters: [{ name: "Ayaan's ESP32 Bluetooth" }],
+      optionalServices: [SERVICE_UUID]
+    });
+
+    device.addEventListener("gattserverdisconnected", () => {
+      characteristic = null;
+      document.getElementById("status").innerText =
+        "Disconnected";
+    });
+
+    document.getElementById("status").innerText =
+      "Connecting...";
+
+    const server = await device.gatt.connect();
+
+    const service = await server.getPrimaryService(SERVICE_UUID);
+
+    characteristic =
+      await service.getCharacteristic(CHARACTERISTIC_UUID);
+
+    document.getElementById("status").innerText =
+      "Connected to ESP32!";
+
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Error: " + error.message;
+    console.error(error);
+  }
+}
+
+async function sendCommand(command) {
+  if (!characteristic) {
+    document.getElementById("status").innerText =
+      "Connect to ESP32 first!";
+    return;
+  }
+
+  try {
+    const data = new TextEncoder().encode(command);
+
+    await characteristic.writeValue(data);
+
+    document.getElementById("status").innerText =
+      "LED: " + command;
+
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Send failed: " + error.message;
+  }
+}
+</script>
+
+</body>
+</html>
