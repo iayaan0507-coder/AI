@@ -1,145 +1,1130 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ayaan's RGB Controller</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayaan's RGB Hub & Zero Waste Arcade</title>
 
-  <style>
-    body {
-      background: #10101c;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 25px;
-    }
-
-    h1 {
-      color: #00e5ff;
-    }
-
-    button {
-      width: 42%;
-      padding: 18px 8px;
-      margin: 8px;
-      border: none;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .red { background: #ff3333; color: white; }
-    .green { background: #20d66b; color: black; }
-    .blue { background: #3478ff; color: white; }
-    .yellow { background: #ffe600; }
-    .purple { background: #a64dff; color: white; }
-    .cyan { background: #00e5ff; }
-    .white { background: white; }
-    .off { background: #444; color: white; }
-
-    #connect {
-      width: 90%;
-      background: #00d5c0;
-      color: black;
-      margin-bottom: 20px;
-    }
-
-    #status {
-      color: #aaa;
-      margin: 20px;
-    }
-  </style>
+<style>
+:root {
+  --bg:#080d1c;
+  --panel:#141e35;
+  --panel2:#1c2945;
+  --text:#f4f7ff;
+  --muted:#a9b8d4;
+  --cyan:#00e5ff;
+  --green:#35ef9b;
+  --purple:#a56bff;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:radial-gradient(circle at top,#1b2850,var(--bg) 65%);
+  color:var(--text);
+}
+header {
+  padding:25px 15px;
+  text-align:center;
+  background:linear-gradient(120deg,#10244b,#17204a,#28164d);
+  border-bottom:2px solid var(--cyan);
+}
+header h1 { margin:0; font-size:27px; }
+header p { color:var(--muted); }
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px;
+  padding:13px;
+  background:#0b1224;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 16px;
+  color:white;
+  background:#263859;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover { filter:brightness(1.25); }
+button:disabled { opacity:.4; cursor:not-allowed; }
+.primary { background:linear-gradient(90deg,#007cf0,#00d4ff); }
+.green { background:linear-gradient(90deg,#008d55,#24d88a); }
+.purple { background:linear-gradient(90deg,#673ab7,#a56bff); }
+.red { background:#b83250; }
+section {
+  display:none;
+  max-width:1050px;
+  margin:20px auto;
+  padding:18px;
+}
+section.active { display:block; }
+h2 { color:var(--cyan); }
+h3 { color:#a8dfff; }
+.card {
+  background:linear-gradient(145deg,var(--panel),#10192d);
+  border:1px solid #304366;
+  padding:18px;
+  margin:12px 0;
+  border-radius:16px;
+  box-shadow:0 7px 22px #0005;
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+}
+.color-button { min-height:75px; font-size:16px; }
+.stat {
+  font-size:24px;
+  color:var(--green);
+  font-weight:bold;
+}
+.small { color:var(--muted); font-size:13px; }
+.result { font-size:18px; font-weight:bold; margin:12px 0; }
+.item {
+  display:inline-block;
+  background:#263859;
+  padding:13px;
+  margin:5px;
+  border-radius:10px;
+}
+input[type=number], input[type=text] {
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #456;
+  background:#0b1427;
+  color:white;
+  max-width:100%;
+}
+.progress {
+  height:12px;
+  background:#263859;
+  border-radius:20px;
+  overflow:hidden;
+}
+.progress div {
+  height:100%;
+  background:var(--green);
+  width:0%;
+}
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+}
+.memory-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  max-width:500px;
+  margin:15px auto;
+}
+.memory-card {
+  min-height:75px;
+  font-size:25px;
+  background:#263859;
+}
+.memory-card.matched { background:#087c55; }
+.choice { margin:5px; }
+</style>
 </head>
 
 <body>
 
-  <h1>AYAAN'S RGB HUB</h1>
-  <p>ESP32-S3 Bluetooth LED Controller</p>
+<header>
+  <h1>⚡ AYAAN'S RGB GAMING HUB</h1>
+  <p>RGB Control • Zero Waste Arcade • Eco Learning</p>
+  <div id="connectionStatus">🔴 ESP32 Not Connected</div>
+  <br>
+  <button class="primary" onclick="connectESP32()">CONNECT ESP32</button>
+  <button onclick="disconnectESP32()">DISCONNECT</button>
+</header>
 
-  <button id="connect" onclick="connectBLE()">
-    CONNECT ESP32
-  </button>
+<nav>
+  <button onclick="showPage('home')">HOME</button>
+  <button onclick="showPage('rgb')">RGB HUB</button>
+  <button onclick="showPage('arcade')">ARCADE</button>
+  <button onclick="showPage('quiz')">ECO QUIZ</button>
+  <button onclick="showPage('city')">ECO CITY</button>
+  <button onclick="showPage('speed')">SPEED CHALLENGE</button>
+  <button onclick="showPage('memory')">MEMORY MATCH</button>
+  <button onclick="showPage('greenGame')">GREEN OR NOT</button>
+  <button onclick="showPage('energy')">ENERGY ZONE</button>
+  <button onclick="showPage('footprint')">FOOTPRINT</button>
+  <button onclick="showPage('mission')">MISSIONS</button>
+  <button onclick="showPage('leaderboard')">LEADERBOARD</button>
+  <button onclick="showPage('rules')">RULES</button>
+</nav>
 
-  <p id="status">Disconnected</p>
-
-  <div>
-    <button class="red" onclick="sendCommand('RED')">RED</button>
-    <button class="green" onclick="sendCommand('GREEN')">GREEN</button>
-    <button class="blue" onclick="sendCommand('BLUE')">BLUE</button>
-    <button class="yellow" onclick="sendCommand('YELLOW')">YELLOW</button>
-    <button class="purple" onclick="sendCommand('PURPLE')">PURPLE</button>
-    <button class="cyan" onclick="sendCommand('CYAN')">CYAN</button>
-    <button class="white" onclick="sendCommand('WHITE')">WHITE</button>
-    <button class="off" onclick="sendCommand('OFF')">OFF</button>
+<!-- HOME -->
+<section id="home" class="active">
+  <h2>Welcome to the Eco Gaming Hub!</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>🌍 Zero Waste Arcade</h3>
+      <p>Learn how to reduce waste through fun games.</p>
+      <button class="green" onclick="showPage('arcade')">ENTER ARCADE</button>
+    </div>
+    <div class="card">
+      <h3>🌈 RGB Control</h3>
+      <p>Control your ESP32-S3 RGB LED using Bluetooth.</p>
+      <button class="primary" onclick="showPage('rgb')">OPEN RGB HUB</button>
+    </div>
+    <div class="card">
+      <h3>🏆 Achievements</h3>
+      <p class="stat" id="achievementCount">0</p>
+      <p>Achievements unlocked</p>
+    </div>
+    <div class="card">
+      <h3>⭐ Total Eco Points</h3>
+      <p class="stat" id="totalPoints">0</p>
+      <p>Points earned in this browser</p>
+    </div>
   </div>
+  <div class="card">
+    <h3>🎮 Secret BOOT Mode</h3>
+    <p>Connect your ESP32 and use its BOOT button to control supported arcade actions.</p>
+    <p id="bootStatus">Waiting for ESP32...</p>
+  </div>
+</section>
+
+<!-- RGB -->
+<section id="rgb">
+  <h2>🌈 RGB CONTROL HUB</h2>
+  <div class="card">
+    <p>Choose a color to control your ESP32-S3 LED.</p>
+    <div class="grid">
+      <button class="color-button" style="background:#e53935" onclick="sendColor('RED')">RED</button>
+      <button class="color-button" style="background:#159b50" onclick="sendColor('GREEN')">GREEN</button>
+      <button class="color-button" style="background:#1769ed" onclick="sendColor('BLUE')">BLUE</button>
+      <button class="color-button" style="background:#d6a900" onclick="sendColor('YELLOW')">YELLOW</button>
+      <button class="color-button" style="background:#803be5" onclick="sendColor('PURPLE')">PURPLE</button>
+      <button class="color-button" style="background:#00aebd" onclick="sendColor('CYAN')">CYAN</button>
+      <button class="color-button" style="background:#ddd;color:#111" onclick="sendColor('WHITE')">WHITE</button>
+      <button class="color-button" style="background:#222" onclick="sendColor('OFF')">OFF</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>RGB Game Effects</h3>
+    <button class="purple" onclick="rgbEffect('PURPLE')">PURPLE MODE</button>
+    <button class="primary" onclick="rgbEffect('CYAN')">CYBER MODE</button>
+    <button class="green" onclick="rgbEffect('GREEN')">ECO MODE</button>
+    <button onclick="rgbEffect('RAINBOW')">RAINBOW EFFECT</button>
+    <p class="small">Rainbow mode sends a sequence of available RGB colors.</p>
+  </div>
+</section>
+
+<!-- ARCADE -->
+<section id="arcade">
+  <h2>♻️ ZERO WASTE ARCADE</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>🧠 Eco Quiz Battle</h3>
+      <button onclick="showPage('quiz')">PLAY</button>
+    </div>
+    <div class="card">
+      <h3>🏙️ Build Your Eco City</h3>
+      <button onclick="showPage('city')">BUILD</button>
+    </div>
+    <div class="card">
+      <h3>⚡ Recycling Speed Challenge</h3>
+      <button onclick="showPage('speed')">PLAY</button>
+    </div>
+    <div class="card">
+      <h3>🃏 Eco Memory Match</h3>
+      <button onclick="showPage('memory')">PLAY</button>
+    </div>
+    <div class="card">
+      <h3>🌱 Green or Not?</h3>
+      <button onclick="showPage('greenGame')">PLAY</button>
+    </div>
+    <div class="card">
+      <h3>🔋 Renewable Energy Learning</h3>
+      <button onclick="showPage('energy')">LEARN</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <h2>🧠 ECO QUIZ BATTLE</h2>
+  <div class="card">
+    <p id="quizProgress">Question 1</p>
+    <h3 id="quizQuestion">Press Start to begin!</h3>
+    <div id="quizOptions"></div>
+    <p id="quizFeedback" class="result"></p>
+    <button class="green" onclick="startQuiz()">START / RESTART</button>
+    <button class="primary" onclick="confirmQuiz()">CONFIRM ANSWER</button>
+    <p class="small">Select an answer on screen or use the ESP32 BOOT button to cycle. A long BOOT press confirms your answer.</p>
+  </div>
+</section>
+
+<!-- CITY -->
+<section id="city">
+  <h2>🏙️ BUILD YOUR ECO CITY</h2>
+  <div class="card">
+    <p>Choose eco-friendly buildings and systems to develop your city.</p>
+    <div class="grid" id="cityChoices"></div>
+    <h3>Your Eco City</h3>
+    <div id="cityBuilt"></div>
+    <p class="stat" id="cityScore">0 Eco Points</p>
+    <button class="red" onclick="resetCity()">RESET CITY</button>
+  </div>
+</section>
+
+<!-- SPEED -->
+<section id="speed">
+  <h2>⚡ RECYCLING SPEED CHALLENGE</h2>
+  <div class="card">
+    <p>Sort as many objects as you can in 30 seconds!</p>
+    <p class="stat" id="speedTimer">30</p>
+    <h3 id="speedItem">Press Start!</h3>
+    <div id="speedButtons">
+      <button class="green choice" onclick="answerSpeed('WET')">WET</button>
+      <button class="primary choice" onclick="answerSpeed('DRY')">DRY</button>
+      <button class="purple choice" onclick="answerSpeed('E-WASTE')">E-WASTE</button>
+    </div>
+    <p id="speedFeedback"></p>
+    <p>Score: <span class="stat" id="speedScore">0</span></p>
+    <button class="green" onclick="startSpeed()">START CHALLENGE</button>
+  </div>
+</section>
+
+<!-- MEMORY GAME -->
+<section id="memory">
+  <h2>🃏 ECO MEMORY MATCH</h2>
+  <div class="card">
+    <p>Find all matching eco-friendly pairs.</p>
+    <p>Moves: <span id="memoryMoves">0</span></p>
+    <p id="memoryMessage">Press Start to play.</p>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <button class="green" onclick="startMemory()">START / RESTART</button>
+  </div>
+</section>
+
+<!-- GREEN OR NOT -->
+<section id="greenGame">
+  <h2>🌱 GREEN OR NOT?</h2>
+  <div class="card">
+    <p>Decide whether each action is eco-friendly.</p>
+    <p>Question: <span id="greenNumber">0</span> / 10</p>
+    <h3 id="greenQuestion">Press Start!</h3>
+    <button class="green" onclick="answerGreen(true)">🌱 GREEN</button>
+    <button class="red" onclick="answerGreen(false)">❌ NOT GREEN</button>
+    <p id="greenFeedback"></p>
+    <p class="stat" id="greenScore">Score: 0</p>
+    <button class="primary" onclick="startGreenGame()">START GAME</button>
+  </div>
+</section>
+
+<!-- ENERGY -->
+<section id="energy">
+  <h2>🔋 RENEWABLE ENERGY LEARNING ZONE</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>☀️ Solar Energy</h3>
+      <p>Solar panels convert sunlight into electricity.</p>
+    </div>
+    <div class="card">
+      <h3>🌬️ Wind Energy</h3>
+      <p>Wind turbines use moving air to generate electricity.</p>
+    </div>
+    <div class="card">
+      <h3>💧 Hydropower</h3>
+      <p>Moving water can turn turbines to generate electricity.</p>
+    </div>
+    <div class="card">
+      <h3>🌿 Biogas</h3>
+      <p>Organic waste can be processed to produce biogas.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick Energy Challenge</h3>
+    <p>Which source uses sunlight?</p>
+    <button onclick="energyAnswer(false)">Wind</button>
+    <button onclick="energyAnswer(true)">Solar</button>
+    <button onclick="energyAnswer(false)">Hydropower</button>
+    <p id="energyFeedback"></p>
+  </div>
+</section>
+
+<!-- FOOTPRINT -->
+<section id="footprint">
+  <h2>🌍 ECO FOOTPRINT CALCULATOR</h2>
+  <div class="card">
+    <p>Answer these questions about your everyday habits.</p>
+    <label>How often do you use reusable bags?</label><br>
+    <select id="bags">
+      <option value="0">Always</option>
+      <option value="1">Sometimes</option>
+      <option value="2">Rarely</option>
+    </select><br><br>
+
+    <label>How do you travel for short journeys?</label><br>
+    <select id="travel">
+      <option value="0">Walk or cycle</option>
+      <option value="1">Public transport</option>
+      <option value="2">Private vehicle</option>
+    </select><br><br>
+
+    <label>How do you handle waste?</label><br>
+    <select id="waste">
+      <option value="0">Reuse and separate waste</option>
+      <option value="1">Sometimes separate waste</option>
+      <option value="2">Usually mix all waste</option>
+    </select><br><br>
+
+    <label>Do you save electricity?</label><br>
+    <select id="electricity">
+      <option value="0">Switch off unused devices</option>
+      <option value="1">Sometimes</option>
+      <option value="2">Rarely</option>
+    </select><br><br>
+
+    <button class="green" onclick="calculateFootprint()">CALCULATE HABIT SCORE</button>
+    <h3 id="footprintResult"></h3>
+    <p class="small">Educational habit score only, not a scientific emissions calculation.</p>
+  </div>
+</section>
+
+<!-- MISSIONS -->
+<section id="mission">
+  <h2>🎯 DAILY ECO MISSION</h2>
+  <div class="card">
+    <h3 id="missionTitle">Loading mission...</h3>
+    <p id="missionDescription"></p>
+    <p id="missionDate" class="small"></p>
+    <button class="green" onclick="completeMission()">MISSION COMPLETED</button>
+    <p id="missionFeedback"></p>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section id="leaderboard">
+  <h2>🏆 HIGH SCORE LEADERBOARD</h2>
+  <div class="card">
+    <p>Saved in this browser.</p>
+    <h3>Game High Scores</h3>
+    <div id="scoresList"></div>
+    <h3>Achievements</h3>
+    <div id="achievementsList"></div>
+    <button class="red" onclick="clearScores()">RESET LOCAL SCORES</button>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="rules">
+  <h2>📘 GAME RULES & INFORMATION</h2>
+  <div class="card">
+    <h3>How to Play</h3>
+    <ul>
+      <li>Eco Quiz: select an answer and confirm it using the ESP32 long BOOT press or on-screen button.</li>
+      <li>Speed Challenge: use the on-screen WET, DRY and E-WASTE buttons.</li>
+      <li>Memory Match: flip two cards and find matching pairs.</li>
+      <li>Green or Not: decide whether the displayed action is eco-friendly.</li>
+      <li>Build Your Eco City: select buildings and systems to grow your city.</li>
+      <li>RGB Hub: connect your ESP32 using Bluetooth to control its LED.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>⚠️ A Few Limitations to Be Aware Of</h3>
+    <ul>
+      <li>The leaderboard and achievements are saved locally in your browser, not synchronised across devices.</li>
+      <li>The daily mission changes based on the phone's date.</li>
+      <li>The Eco Footprint Calculator is a simple educational habit score, not a scientific emissions calculation.</li>
+      <li>In the Eco Quiz, select an answer and use the ESP32's long BOOT press to confirm it.</li>
+      <li>The Speed Challenge uses on-screen bin buttons for answering.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>♻️ The 5 Rs</h3>
+    <p>Refuse • Reduce • Reuse • Repair • Recycle</p>
+    <p>Separate waste properly, compost suitable organic waste and send e-waste to authorised collection centres.</p>
+  </div>
+</section>
+
+<footer>
+  AYAAN'S RGB HUB • ZERO WASTE ARCADE<br>
+  Learn • Play • Recycle • Innovate
+</footer>
 
 <script>
-const SERVICE_UUID =
-  "12345678-1234-1234-1234-1234567890ab";
+// =====================================
+// BLE CONNECTION
+// =====================================
 
-const CHARACTERISTIC_UUID =
-  "abcdefab-1234-1234-1234-abcdefabcdef";
+const SERVICE_UUID = "12345678-1234-1234-1234-1234567890ab";
+const RGB_UUID = "abcdefab-1234-1234-1234-abcdefabcdef";
+const GAME_UUID = "abcdefab-1234-1234-1234-abcdefabcdee";
 
-let characteristic = null;
-let device = null;
+let bleDevice = null;
+let rgbCharacteristic = null;
+let gameCharacteristic = null;
 
-async function connectBLE() {
-  try {
-    document.getElementById("status").innerText =
-      "Searching for ESP32...";
-
-    device = await navigator.bluetooth.requestDevice({
-      filters: [{ name: "Ayaan's ESP32 Bluetooth" }],
-      optionalServices: [SERVICE_UUID]
-    });
-
-    device.addEventListener("gattserverdisconnected", () => {
-      characteristic = null;
-      document.getElementById("status").innerText =
-        "Disconnected";
-    });
-
-    document.getElementById("status").innerText =
-      "Connecting...";
-
-    const server = await device.gatt.connect();
-
-    const service = await server.getPrimaryService(SERVICE_UUID);
-
-    characteristic =
-      await service.getCharacteristic(CHARACTERISTIC_UUID);
-
-    document.getElementById("status").innerText =
-      "Connected to ESP32!";
-
-  } catch (error) {
-    document.getElementById("status").innerText =
-      "Error: " + error.message;
-    console.error(error);
-  }
-}
-
-async function sendCommand(command) {
-  if (!characteristic) {
-    document.getElementById("status").innerText =
-      "Connect to ESP32 first!";
+async function connectESP32() {
+  if (!navigator.bluetooth) {
+    alert("Use Chrome on a supported device with Bluetooth enabled.");
     return;
   }
 
   try {
-    const data = new TextEncoder().encode(command);
+    bleDevice = await navigator.bluetooth.requestDevice({
+      filters: [{name: "Ayaan's ESP32 Bluetooth"}],
+      optionalServices: [SERVICE_UUID]
+    });
 
-    await characteristic.writeValue(data);
+    bleDevice.addEventListener("gattserverdisconnected", () => {
+      setConnection(false);
+    });
 
-    document.getElementById("status").innerText =
-      "LED: " + command;
+    const server = await bleDevice.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
 
-  } catch (error) {
-    document.getElementById("status").innerText =
-      "Send failed: " + error.message;
+    rgbCharacteristic = await service.getCharacteristic(RGB_UUID);
+    gameCharacteristic = await service.getCharacteristic(GAME_UUID);
+
+    await gameCharacteristic.startNotifications();
+    gameCharacteristic.addEventListener(
+      "characteristicvaluechanged", handleGameEvent
+    );
+
+    setConnection(true);
+  } catch(error) {
+    alert("Connection failed: " + error.message);
+    setConnection(false);
   }
 }
+
+function setConnection(connected) {
+  document.getElementById("connectionStatus").textContent =
+    connected ? "🟢 ESP32 CONNECTED" : "🔴 ESP32 NOT CONNECTED";
+
+  document.getElementById("bootStatus").textContent =
+    connected ? "BOOT button ready!" : "Waiting for ESP32...";
+}
+
+async function disconnectESP32() {
+  if (bleDevice && bleDevice.gatt.connected) {
+    bleDevice.gatt.disconnect();
+  }
+  setConnection(false);
+}
+
+async function sendColor(color) {
+  if (!rgbCharacteristic) {
+    alert("Connect your ESP32 first!");
+    return;
+  }
+
+  try {
+    await rgbCharacteristic.writeValue(
+      new TextEncoder().encode(color)
+    );
+  } catch(error) {
+    alert("Could not send color: " + error.message);
+  }
+}
+
+function rgbEffect(effect) {
+  if (effect === "RAINBOW") {
+    const colors = ["RED","YELLOW","GREEN","CYAN","BLUE","PURPLE"];
+    let i = 0;
+    const timer = setInterval(() => {
+      sendColor(colors[i]);
+      i++;
+      if (i >= colors.length) clearInterval(timer);
+    }, 450);
+  } else {
+    sendColor(effect);
+  }
+}
+
+// =====================================
+// NAVIGATION
+// =====================================
+
+function showPage(id) {
+  document.querySelectorAll("section").forEach(s =>
+    s.classList.remove("active")
+  );
+  document.getElementById(id).classList.add("active");
+}
+
+// =====================================
+// LOCAL DATA
+// =====================================
+
+function getData(key, fallback) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value === null ? fallback : value;
+  } catch(e) {
+    return fallback;
+  }
+}
+
+function saveData(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+let achievements = getData("ecoAchievements", []);
+let scores = getData("ecoScores", {});
+let totalPoints = getData("ecoPoints", 0);
+let completedMissions = getData("ecoMissions", []);
+
+function addPoints(points) {
+  totalPoints += points;
+  saveData("ecoPoints", totalPoints);
+  updateDashboard();
+}
+
+function award(name) {
+  if (!achievements.includes(name)) {
+    achievements.push(name);
+    saveData("ecoAchievements", achievements);
+    updateDashboard();
+  }
+}
+
+function saveHighScore(game, score) {
+  scores[game] = Math.max(scores[game] || 0, score);
+  saveData("ecoScores", scores);
+  renderLeaderboard();
+}
+
+function updateDashboard() {
+  document.getElementById("totalPoints").textContent = totalPoints;
+  document.getElementById("achievementCount").textContent =
+    achievements.length;
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  const scoresHTML = Object.keys(scores).length
+    ? Object.entries(scores).map(([name,value]) =>
+        `<p>${name}: <b>${value}</b></p>`).join("")
+    : "<p>No scores yet. Play a game!</p>";
+
+  document.getElementById("scoresList").innerHTML = scoresHTML;
+
+  document.getElementById("achievementsList").innerHTML =
+    achievements.length
+      ? achievements.map(a => `<p>🏅 ${a}</p>`).join("")
+      : "<p>No achievements unlocked yet.</p>";
+}
+
+function clearScores() {
+  if (!confirm("Reset local scores and achievements?")) return;
+
+  scores = {};
+  achievements = [];
+  totalPoints = 0;
+
+  saveData("ecoScores", scores);
+  saveData("ecoAchievements", achievements);
+  saveData("ecoPoints", totalPoints);
+
+  updateDashboard();
+}
+
+// =====================================
+// ECO QUIZ
+// =====================================
+
+const quizData = [
+  {
+    q:"Which bin is suitable for banana peels?",
+    a:["Wet","Dry","E-waste"],
+    correct:0
+  },
+  {
+    q:"Which energy source uses sunlight?",
+    a:["Coal","Solar","Petrol"],
+    correct:1
+  },
+  {
+    q:"What should you do with an old mobile phone?",
+    a:["Burn it","Throw it in a river","Use authorised e-waste collection"],
+    correct:2
+  },
+  {
+    q:"Which action saves water?",
+    a:["Close taps when not in use","Leave taps running","Waste clean water"],
+    correct:0
+  },
+  {
+    q:"What can be made from suitable kitchen scraps?",
+    a:["Compost","Plastic","Metal"],
+    correct:0
+  },
+  {
+    q:"Which is a reusable item?",
+    a:["Disposable plastic cup","Cloth bag","Single-use straw"],
+    correct:1
+  }
+];
+
+let quizIndex = 0;
+let quizSelected = -1;
+let quizScore = 0;
+let quizRunning = false;
+
+function startQuiz() {
+  quizIndex = 0;
+  quizScore = 0;
+  quizSelected = -1;
+  quizRunning = true;
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  if (quizIndex >= quizData.length) {
+    quizRunning = false;
+    document.getElementById("quizQuestion").textContent =
+      "Quiz complete! Score: " + quizScore + "/" + quizData.length;
+    document.getElementById("quizOptions").innerHTML = "";
+    document.getElementById("quizFeedback").textContent = "Well done!";
+    addPoints(quizScore * 5);
+    saveHighScore("Eco Quiz", quizScore);
+    award("Eco Quiz Player");
+    return;
+  }
+
+  const q = quizData[quizIndex];
+  quizSelected = -1;
+
+  document.getElementById("quizProgress").textContent =
+    "Question " + (quizIndex+1) + " of " + quizData.length;
+
+  document.getElementById("quizQuestion").textContent = q.q;
+  document.getElementById("quizFeedback").textContent = "";
+
+  document.getElementById("quizOptions").innerHTML =
+    q.a.map((answer,i) =>
+      `<button class="choice" id="quizOption${i}"
+      onclick="selectQuiz(${i})">${answer}</button>`
+    ).join("");
+}
+
+function selectQuiz(i) {
+  if (!quizRunning) return;
+  quizSelected = i;
+  quizData[quizIndex].a.forEach((a,index) => {
+    document.getElementById("quizOption"+index).style.outline =
+      index === i ? "3px solid #00e5ff" : "none";
+  });
+}
+
+function confirmQuiz() {
+  if (!quizRunning || quizSelected < 0) return;
+
+  if (quizSelected === quizData[quizIndex].correct) {
+    quizScore++;
+    document.getElementById("quizFeedback").textContent = "✅ Correct!";
+  } else {
+    document.getElementById("quizFeedback").textContent = "❌ Try the next one!";
+  }
+
+  quizIndex++;
+  setTimeout(showQuizQuestion, 850);
+}
+
+// =====================================
+// BOOT BUTTON EVENTS
+// =====================================
+
+function handleGameEvent(event) {
+  const data = new TextDecoder().decode(event.target.value);
+  document.getElementById("bootStatus").textContent =
+    "ESP32 button: " + data;
+
+  if (data === "NEXT") {
+    if (quizRunning) {
+      selectQuiz((quizSelected + 1) % quizData[quizIndex].a.length);
+    }
+  }
+
+  if (data === "CONFIRM") {
+    if (quizRunning) confirmQuiz();
+    else {
+      sendColor("PURPLE");
+      setTimeout(() => sendColor("OFF"), 400);
+    }
+  }
+}
+
+// =====================================
+// BUILD YOUR ECO CITY
+// =====================================
+
+const cityItems = [
+  ["☀️ Solar Power Station",20],
+  ["🌳 Public Green Park",15],
+  ["🚲 Cycle Track",15],
+  ["♻️ Recycling Centre",20],
+  ["💧 Rainwater Harvesting",20],
+  ["🚌 Electric Bus Station",20]
+];
+
+let cityBuilt = getData("ecoCity", []);
+
+function renderCity() {
+  document.getElementById("cityChoices").innerHTML =
+    cityItems.map((item,i) =>
+      `<div class="card"><h3>${item[0]}</h3>
+      <button onclick="buildCity(${i})">BUILD</button></div>`
+    ).join("");
+
+  document.getElementById("cityBuilt").innerHTML =
+    cityBuilt.length
+      ? cityBuilt.map(i => `<span class="item">${cityItems[i][0]}</span>`).join("")
+      : "Your city is empty. Start building!";
+
+  document.getElementById("cityScore").textContent =
+    cityBuilt.reduce((sum,i) => sum + cityItems[i][1],0) + " Eco Points";
+}
+
+function buildCity(i) {
+  if (cityBuilt.includes(i)) return;
+
+  cityBuilt.push(i);
+  saveData("ecoCity", cityBuilt);
+  addPoints(cityItems[i][1]);
+  renderCity();
+
+  if (cityBuilt.length >= 3) award("Eco City Builder");
+  if (cityBuilt.length === cityItems.length) award("Green City Master");
+}
+
+function resetCity() {
+  cityBuilt = [];
+  saveData("ecoCity", cityBuilt);
+  renderCity();
+}
+
+// =====================================
+// RECYCLING SPEED CHALLENGE
+// =====================================
+
+const wasteItems = [
+  ["Banana peel","WET"],
+  ["Vegetable scraps","WET"],
+  ["Apple core","WET"],
+  ["Newspaper","DRY"],
+  ["Cardboard","DRY"],
+  ["Clean plastic bottle","DRY"],
+  ["Old battery","E-WASTE"],
+  ["Broken charger","E-WASTE"],
+  ["Old mobile phone","E-WASTE"]
+];
+
+let speedScore = 0;
+let speedTime = 30;
+let speedCurrent = null;
+let speedTimer = null;
+let speedRunning = false;
+
+function startSpeed() {
+  clearInterval(speedTimer);
+  speedScore = 0;
+  speedTime = 30;
+  speedRunning = true;
+
+  document.getElementById("speedScore").textContent = 0;
+  nextSpeedItem();
+
+  speedTimer = setInterval(() => {
+    speedTime--;
+    document.getElementById("speedTimer").textContent = speedTime;
+
+    if (speedTime <= 0) {
+      endSpeed();
+    }
+  },1000);
+}
+
+function nextSpeedItem() {
+  speedCurrent = wasteItems[Math.floor(Math.random()*wasteItems.length)];
+  document.getElementById("speedItem").textContent = speedCurrent[0];
+}
+
+function answerSpeed(bin) {
+  if (!speedRunning || !speedCurrent) return;
+
+  if (bin === speedCurrent[1]) {
+    speedScore++;
+    document.getElementById("speedFeedback").textContent = "✅ Correct!";
+  } else {
+    document.getElementById("speedFeedback").textContent =
+      "❌ Correct bin: " + speedCurrent[1];
+  }
+
+  document.getElementById("speedScore").textContent = speedScore;
+  nextSpeedItem();
+}
+
+function endSpeed() {
+  clearInterval(speedTimer);
+  speedRunning = false;
+  speedCurrent = null;
+
+  document.getElementById("speedItem").textContent =
+    "Time's up! Your score: " + speedScore;
+
+  addPoints(speedScore * 3);
+  saveHighScore("Recycling Speed", speedScore);
+  award("Recycling Challenger");
+}
+
+// =====================================
+// ECO MEMORY MATCH
+// =====================================
+
+const memorySymbols = ["🌳","☀️","♻️","💧","🌳","☀️","♻️","💧"];
+let memoryCards = [];
+let memoryFirst = null;
+let memoryLocked = false;
+let memoryMoves = 0;
+let memoryMatched = 0;
+
+function startMemory() {
+  memoryCards = [...memorySymbols].sort(() => Math.random() - 0.5);
+  memoryFirst = null;
+  memoryLocked = false;
+  memoryMoves = 0;
+  memoryMatched = 0;
+
+  document.getElementById("memoryMoves").textContent = 0;
+  document.getElementById("memoryMessage").textContent = "Find all four pairs!";
+
+  renderMemory();
+}
+
+function renderMemory() {
+  document.getElementById("memoryGrid").innerHTML =
+    memoryCards.map((symbol,i) =>
+      `<button class="memory-card" id="memory${i}"
+      onclick="flipMemory(${i})">?</button>`
+    ).join("");
+}
+
+function flipMemory(i) {
+  if (memoryLocked) return;
+
+  const card = document.getElementById("memory"+i);
+  if (card.classList.contains("matched") || card.textContent !== "?") return;
+
+  card.textContent = memoryCards[i];
+
+  if (memoryFirst === null) {
+    memoryFirst = i;
+    return;
+  }
+
+  memoryMoves++;
+  document.getElementById("memoryMoves").textContent = memoryMoves;
+
+  const first = memoryFirst;
+  memoryFirst = null;
+
+  if (memoryCards[first] === memoryCards[i]) {
+    document.getElementById("memory"+first).classList.add("matched");
+    card.classList.add("matched");
+    memoryMatched++;
+
+    if (memoryMatched === 4) {
+      document.getElementById("memoryMessage").textContent =
+        "🎉 You found every pair!";
+      addPoints(20);
+      saveHighScore("Memory Match", Math.max(0, 100 - memoryMoves));
+      award("Memory Master");
+    }
+  } else {
+    memoryLocked = true;
+    setTimeout(() => {
+      document.getElementById("memory"+first).textContent = "?";
+      card.textContent = "?";
+      memoryLocked = false;
+    },750);
+  }
+}
+
+// =====================================
+// GREEN OR NOT?
+// =====================================
+
+const greenQuestions = [
+  ["Using a reusable water bottle",true],
+  ["Throwing batteries in regular waste",false],
+  ["Switching off unused lights",true],
+  ["Burning plastic waste",false],
+  ["Walking for a short journey",true],
+  ["Leaving taps running",false],
+  ["Repairing a broken item",true],
+  ["Using a new disposable bag every time",false],
+  ["Planting native trees",true],
+  ["Separating recyclable materials",true]
+];
+
+let greenList = [];
+let greenIndex = 0;
+let greenPoints = 0;
+let greenActive = false;
+
+function startGreenGame() {
+  greenList = [...greenQuestions].sort(() => Math.random() - 0.5);
+  greenIndex = 0;
+  greenPoints = 0;
+  greenActive = true;
+
+  document.getElementById("greenScore").textContent = "Score: 0";
+  showGreenQuestion();
+}
+
+function showGreenQuestion() {
+  if (greenIndex >= greenList.length) {
+    greenActive = false;
+    document.getElementById("greenQuestion").textContent =
+      "Game complete! Final score: " + greenPoints + "/10";
+    addPoints(greenPoints * 3);
+    saveHighScore("Green or Not", greenPoints);
+    award("Green Thinker");
+    return;
+  }
+
+  document.getElementById("greenNumber").textContent = greenIndex + 1;
+  document.getElementById("greenQuestion").textContent = greenList[greenIndex][0];
+  document.getElementById("greenFeedback").textContent = "";
+}
+
+function answerGreen(answer) {
+  if (!greenActive) return;
+
+  if (answer === greenList[greenIndex][1]) {
+    greenPoints++;
+    document.getElementById("greenFeedback").textContent = "✅ Correct!";
+  } else {
+    document.getElementById("greenFeedback").textContent = "❌ Not quite!";
+  }
+
+  document.getElementById("greenScore").textContent =
+    "Score: " + greenPoints;
+
+  greenIndex++;
+  setTimeout(showGreenQuestion,650);
+}
+
+// =====================================
+// ENERGY MINI QUIZ
+// =====================================
+
+function energyAnswer(correct) {
+  document.getElementById("energyFeedback").textContent =
+    correct ? "✅ Correct! Solar energy uses sunlight." :
+    "❌ Try again! Think about the Sun.";
+
+  if (correct) {
+    addPoints(5);
+    award("Renewable Energy Learner");
+  }
+}
+
+// =====================================
+// ECO FOOTPRINT
+// =====================================
+
+function calculateFootprint() {
+  const total =
+    Number(document.getElementById("bags").value) +
+    Number(document.getElementById("travel").value) +
+    Number(document.getElementById("waste").value) +
+    Number(document.getElementById("electricity").value);
+
+  let message = "";
+
+  if (total <= 2) {
+    message = "🌟 Excellent eco-friendly habits!";
+  } else if (total <= 5) {
+    message = "🌱 Good start! There is room to improve.";
+  } else {
+    message = "🌍 Try a few more eco-friendly habits.";
+  }
+
+  document.getElementById("footprintResult").textContent =
+    message + " Habit score: " + (8-total) + "/8";
+
+  addPoints(5);
+}
+
+// =====================================
+// DAILY MISSION
+// =====================================
+
+const missions = [
+  ["Reusable Day","Use a reusable bottle or bag today."],
+  ["Save Electricity","Switch off unused lights and devices."],
+  ["Water Saver","Avoid wasting water today."],
+  ["Waste Separator","Separate wet and dry waste correctly."],
+  ["Green Journey","Walk or cycle for a suitable short journey."],
+  ["Repair and Reuse","Find an item that can be reused or repaired."],
+  ["Plastic-Free Choice","Avoid one unnecessary single-use plastic item."]
+];
+
+function loadMission() {
+  const today = new Date();
+  const dateKey = today.getFullYear() + "-" +
+    (today.getMonth()+1) + "-" + today.getDate();
+
+  const dayNumber = Math.floor(
+    new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime()
+    / 86400000
+  );
+
+  const mission = missions[dayNumber % missions.length];
+
+  document.getElementById("missionTitle").textContent = mission[0];
+  document.getElementById("missionDescription").textContent = mission[1];
+  document.getElementById("missionDate").textContent = "Phone date: " + dateKey;
+
+  document.getElementById("missionFeedback").textContent =
+    completedMissions.includes(dateKey)
+      ? "✅ Today's mission already completed!"
+      : "";
+}
+
+function completeMission() {
+  const dateKey = new Date().toDateString();
+
+  if (completedMissions.includes(dateKey)) {
+    document.getElementById("missionFeedback").textContent =
+      "You have already completed today's mission!";
+    return;
+  }
+
+  completedMissions.push(dateKey);
+  saveData("ecoMissions", completedMissions);
+
+  document.getElementById("missionFeedback").textContent =
+    "🎉 Mission completed! +20 points";
+
+  addPoints(20);
+  award("Daily Eco Hero");
+}
+
+// =====================================
+// INITIALIZE
+// =====================================
+
+renderCity();
+loadMission();
+updateDashboard();
 </script>
 
 </body>
