@@ -67,6 +67,16 @@ p,li{line-height:1.6;color:#d3def1}
  gap:12px;
 }
 .color-grid button{min-height:60px}
+.color-console{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);gap:22px;align-items:center}
+.color-preview{min-height:180px;border-radius:22px;border:1px solid #ffffff55;display:grid;place-items:center;background:#ff0080;box-shadow:0 0 38px #ff008055;transition:background .08s,box-shadow .08s}
+.color-preview span{background:#071326cc;padding:10px 16px;border-radius:12px;font-weight:800;letter-spacing:1px}
+.picker-label{display:flex;justify-content:space-between;gap:12px;margin:14px 0 7px;color:#dce8ff;font-weight:650}
+input[type=range]{width:100%;height:16px;cursor:pointer;accent-color:#00e5ff}
+#hueSlider{appearance:none;height:18px;border-radius:20px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#hueSlider::-webkit-slider-thumb{appearance:none;width:23px;height:23px;border:3px solid white;border-radius:50%;background:#172b50;box-shadow:0 0 0 2px #071326}
+#hueSlider::-moz-range-thumb{width:18px;height:18px;border:3px solid white;border-radius:50%;background:#172b50}
+.color-values{font-family:ui-monospace,Consolas,monospace;color:#9deeff;word-break:break-word}
+@media(max-width:700px){.color-console{grid-template-columns:1fr}.color-preview{min-height:125px}}
 .stat{font-size:30px;color:#39e58c;font-weight:bold}
 footer{text-align:center;padding:25px;color:#8192b2}
 
@@ -151,6 +161,21 @@ footer{text-align:center;padding:25px;color:#8192b2}
  0%,100%{background-position:0% 50%}
  50%{background-position:100% 50%}
 }
+/* Refined premium interface */
+body{background-image:radial-gradient(ellipse at 12% 8%,#163c59aa 0%,transparent 38%),radial-gradient(ellipse at 88% 22%,#38265aaa 0%,transparent 35%),linear-gradient(145deg,#060b16,#0b1426 48%,#10192c);background-size:100% 100%;animation:none;min-height:100vh}
+header{padding:34px 14px 28px;background:linear-gradient(110deg,#07111feF,#101c31eF);box-shadow:0 12px 35px #0005}
+header h1{font-size:clamp(25px,4vw,39px);letter-spacing:2.5px;background:linear-gradient(90deg,#f3fbff,#75e7ff,#c8a7ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+nav{box-shadow:0 10px 30px #0004}
+nav button{background:#15243a;border-color:#6c8bb733}
+main{max-width:1180px}
+.panel{background:linear-gradient(145deg,#14243bea,#0c1729ed);border:1px solid #86b5d42a;box-shadow:0 18px 45px #0003,inset 0 1px #ffffff0b;backdrop-filter:blur(12px)}
+.tile{background:linear-gradient(145deg,#192c49,#101d33);border:1px solid #8ab4d52e;box-shadow:0 12px 30px #0003;transition:transform .2s,border-color .2s,box-shadow .2s}
+.tile:hover{transform:translateY(-4px);border-color:#62d9f477;box-shadow:0 18px 36px #0005}
+.hero{background:radial-gradient(circle at 15% 15%,#176b83aa,transparent 42%),linear-gradient(125deg,#10243c,#1d2141 55%,#2b1c45);border:1px solid #8bdcf044;box-shadow:0 24px 55px #0005;padding:clamp(36px,7vw,70px) 20px}
+.hero p{max-width:650px;margin:12px auto 24px}
+button{box-shadow:0 5px 14px #0002}
+button:focus-visible,input:focus-visible{outline:2px solid #75e7ff;outline-offset:3px}
+.color-preview{border:1px solid #ffffff55}
 @media(prefers-reduced-motion:reduce){
  body,#gameScreen,.hero{animation:none!important}
  button,.tile{transition:none!important}
@@ -190,7 +215,7 @@ footer{text-align:center;padding:25px;color:#8192b2}
 
  <div class="grid">
   <div class="tile"><h3>🌈 RGB Control</h3><p>Control your ESP32 RGB LED.</p></div>
-  <div class="tile"><h3>🎮 Eco Arcade</h3><p>Two fun games controlled by BOOT.</p></div>
+  <div class="tile"><h3>🎮 Eco Arcade</h3><p>Five different games controlled by the BOOT button.</p></div>
   <div class="tile"><h3>🏆 Achievements</h3><p>Collect points and beat your best scores.</p></div>
  </div>
 
@@ -203,31 +228,34 @@ footer{text-align:center;padding:25px;color:#8192b2}
 
 <section id="rgb">
  <div class="panel">
-  <h2>🌈 RGB CONTROL HUB</h2>
-  <p>Connect your ESP32 and select a colour.</p>
+  <h2>LIVE RGB COLOR STUDIO</h2>
+  <p>Connect once, then drag the colour controls. Your ESP32 LED follows your selection.</p>
   <button class="primary" onclick="connectESP32()">CONNECT ESP32</button>
   <p id="connectStatus">Not connected</p>
  </div>
-
- <div class="panel">
-  <h2>CHOOSE COLOUR</h2>
-  <div class="color-grid">
-   <button style="background:#ed3030" onclick="sendColor('RED')">🔴 RED</button>
-   <button style="background:#159c55" onclick="sendColor('GREEN')">🟢 GREEN</button>
-   <button style="background:#176be0" onclick="sendColor('BLUE')">🔵 BLUE</button>
-   <button style="background:#c49b00" onclick="sendColor('YELLOW')">🟡 YELLOW</button>
-   <button style="background:#853bd0" onclick="sendColor('PURPLE')">🟣 PURPLE</button>
-   <button style="background:#008c9e" onclick="sendColor('CYAN')">🩵 CYAN</button>
-   <button style="background:#777" onclick="sendColor('WHITE')">⚪ WHITE</button>
-   <button style="background:#222" onclick="sendColor('OFF')">⚫ OFF</button>
+ <div class="panel color-console">
+  <div>
+   <h2>CHOOSE ANY COLOUR</h2>
+   <div class="picker-label"><span>Hue spectrum</span><span id="hueValue">H: 330°</span></div>
+   <input id="hueSlider" type="range" min="0" max="360" value="330" oninput="pickerChanged()">
+   <div class="picker-label"><span>Saturation</span><span id="satValue">100%</span></div>
+   <input id="satSlider" type="range" min="0" max="100" value="100" oninput="pickerChanged()">
+   <div class="picker-label"><span>Brightness</span><span id="brightValue">50%</span></div>
+   <input id="brightSlider" type="range" min="0" max="100" value="50" oninput="pickerChanged()">
+   <p class="color-values" id="rgbReadout">RGB(255, 0, 128) • #FF0080</p>
+   <button onclick="openNativePicker()">OPEN COLOUR WHEEL</button>
+   <input id="nativeColor" type="color" value="#ff0080" oninput="nativeColorChanged()" style="width:1px;height:1px;opacity:0;position:absolute;pointer-events:none">
+   <p><button class="red" onclick="sendColor('OFF')">TURN LED OFF</button></p>
   </div>
-  <p>
-   <button class="primary" onclick="rainbowEffect()">🌈 RAINBOW</button>
-   <button class="red" onclick="stopRainbow()">STOP</button>
-  </p>
+  <div class="color-preview" id="colorPreview"><span>LIVE LED PREVIEW</span></div>
+ </div>
+ <div class="panel">
+  <h2>QUICK EFFECTS</h2>
+  <p>Choose a preset effect, then return to the colour studio to pick any exact colour.</p>
+  <button class="primary" onclick="rainbowEffect()">🌈 RAINBOW EFFECT</button>
+  <button onclick="stopRainbow()">STOP EFFECT</button>
  </div>
 </section>
-
 <section id="arcade">
  <div class="panel">
   <h2>🎮 ZERO WASTE ARCADE</h2>
@@ -235,24 +263,18 @@ footer{text-align:center;padding:25px;color:#8192b2}
  </div>
 
  <div class="grid">
-  <div class="tile">
-   <h2>♻️ RECYCLING SORT</h2>
-   <p>Sort ten waste items into Wet, Dry and E-Waste.</p>
-   <button class="green" onclick="openGame('sort')">PLAY NOW</button>
-  </div>
-
-  <div class="tile">
-   <h2>🌍 GREEN OR NOT?</h2>
-   <p>Decide whether everyday actions are good or bad for the environment.</p>
-   <button class="primary" onclick="openGame('green')">PLAY NOW</button>
-  </div>
+  <div class="tile"><h2>♻️ RECYCLING SORT</h2><p>Sort waste into Wet, Dry and E-Waste. New items every round.</p><button class="green" onclick="openGame('sort')">PLAY NOW</button></div>
+  <div class="tile"><h2>🌍 GREEN OR NOT?</h2><p>Fast environmental decisions with shuffled questions.</p><button class="primary" onclick="openGame('green')">PLAY NOW</button></div>
+  <div class="tile"><h2>⚡ NEON REFLEX</h2><p>Wait for GO, then react as quickly as you can. Five rounds.</p><button class="primary" onclick="openGame('reflex')">PLAY NOW</button></div>
+  <div class="tile"><h2>🧠 MEMORY MATRIX</h2><p>Memorise a colour sequence and repeat it using the BOOT button.</p><button class="primary" onclick="openGame('memory')">PLAY NOW</button></div>
+  <div class="tile"><h2>🎨 COLOR MATCH</h2><p>Match the target colour by cycling through the colour choices.</p><button class="primary" onclick="openGame('color')">PLAY NOW</button></div>
  </div>
-
  <div class="panel">
-  <h2>BOOT BUTTON CONTROLS</h2>
-  <p>1 second — Short press: move to next option.</p>
-  <p>2 seconds — Long press: confirm selection.</p>
-  <p>3 seconds — Very long press: exit the game.</p>
+  <h2>ONE-BUTTON GAME CONTROLS</h2>
+  <p><b>Quick tap:</b> move to the next option.</p>
+  <p><b>Hold about 0.7–1.8 seconds:</b> select / confirm.</p>
+  <p><b>Hold 1.8 seconds or longer:</b> open the exit confirmation.</p>
+  <p>The live timer shows how long you are holding the BOOT button.</p>
  </div>
 </section>
 
@@ -262,6 +284,9 @@ footer{text-align:center;padding:25px;color:#8192b2}
   <div class="grid">
    <div class="tile"><h3>Recycling Sort</h3><div class="stat" id="sortBest">0</div></div>
    <div class="tile"><h3>Green or Not?</h3><div class="stat" id="greenBest">0</div></div>
+   <div class="tile"><h3>Neon Reflex</h3><div class="stat" id="reflexBest">0</div></div>
+   <div class="tile"><h3>Memory Matrix</h3><div class="stat" id="memoryBest">0</div></div>
+   <div class="tile"><h3>Color Match</h3><div class="stat" id="colorBest">0</div></div>
    <div class="tile"><h3>Total Points</h3><div class="stat" id="totalPoints">0</div></div>
   </div>
   <button class="red" onclick="resetProgress()">RESET SCORES</button>
@@ -364,28 +389,69 @@ function setConnection(message){
  document.getElementById("homeConnection").textContent=message;
 }
 
+let pickerSendTimer=null;
+let lastRGB="";
+let rgbWriteQueue=Promise.resolve();
+function hslToRgb(h,s,l){
+ s/=100;l/=100;
+ const c=(1-Math.abs(2*l-1))*s;
+ const x=c*(1-Math.abs((h/60)%2-1));
+ const m=l-c/2;let r=0,g=0,b=0;
+ if(h<60){r=c;g=x}else if(h<120){r=x;g=c}else if(h<180){g=c;b=x}else if(h<240){g=x;b=c}else if(h<300){r=x;b=c}else{r=c;b=x}
+ return [r,g,b].map(v=>Math.round((v+m)*255));
+}
+function rgbToHex(r,g,b){return "#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase()}
+function setPickerFromRGB(r,g,b){
+ const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+ let h=0,s=0,l=(max+min)/2/255;
+ if(d){s=d/(1-Math.abs(2*l-1));if(max===r)h=60*(((g-b)/d)%6);else if(max===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}
+ if(h<0)h+=360;
+ document.getElementById("hueSlider").value=Math.round(h);
+ document.getElementById("satSlider").value=Math.round(s*100);
+ document.getElementById("brightSlider").value=Math.round(l*100);
+ pickerChanged(false);
+}
+function pickerChanged(send=true){
+ const h=Number(document.getElementById("hueSlider").value);
+ const sat=Number(document.getElementById("satSlider").value);
+ const bri=Number(document.getElementById("brightSlider").value);
+ const [r,g,b]=hslToRgb(h,sat,bri),hex=rgbToHex(r,g,b),rgb=`RGB:${r},${g},${b}`;
+ document.getElementById("hueValue").textContent=`H: ${h}°`;
+ document.getElementById("satValue").textContent=sat+"%";
+ document.getElementById("brightValue").textContent=bri+"%";
+ document.getElementById("rgbReadout").textContent=`RGB(${r}, ${g}, ${b}) • ${hex}`;
+ document.getElementById("colorPreview").style.background=hex;
+ document.getElementById("colorPreview").style.boxShadow=`0 0 38px ${hex}66`;
+ document.getElementById("nativeColor").value=hex;
+ if(send){clearTimeout(pickerSendTimer);pickerSendTimer=setTimeout(()=>sendRGB(r,g,b),65)}
+}
+function openNativePicker(){document.getElementById("nativeColor").click()}
+function nativeColorChanged(){
+ const hex=document.getElementById("nativeColor").value;
+ const n=parseInt(hex.slice(1),16);setPickerFromRGB((n>>16)&255,(n>>8)&255,n&255);
+}
+async function sendRGB(r,g,b){
+ if(!rgbCharacteristic)return;
+ const key=`${r},${g},${b}`;if(key===lastRGB)return;lastRGB=key;
+ const characteristic=rgbCharacteristic;
+ rgbWriteQueue=rgbWriteQueue.then(()=>characteristic.writeValue(new TextEncoder().encode(`RGB:${key}`))).catch(e=>setConnection("RGB write failed: "+e.message));
+ await rgbWriteQueue;
+}
 async function sendColor(color){
  if(!rgbCharacteristic){alert("Connect ESP32 first!");return}
- try{
-  await rgbCharacteristic.writeValue(new TextEncoder().encode(color));
- }catch(e){alert(e.message)}
+ stopRainbow(false);
+ const presets={RED:[255,0,0],GREEN:[0,255,0],BLUE:[0,0,255],YELLOW:[255,255,0],PURPLE:[160,0,255],CYAN:[0,255,255],WHITE:[255,255,255],OFF:[0,0,0]};
+ if(presets[color]){const [r,g,b]=presets[color];if(color==="OFF"){rgbWriteQueue=rgbWriteQueue.then(()=>rgbCharacteristic.writeValue(new TextEncoder().encode("OFF")));await rgbWriteQueue;return}setPickerFromRGB(r,g,b);await sendRGB(r,g,b)}
 }
 
 function rainbowEffect(){
- stopRainbow();
- const colors=["RED","GREEN","BLUE","YELLOW","PURPLE","CYAN","WHITE"];
- let i=0;
- sendColor(colors[i]);
- rainbowTimer=setInterval(()=>{
-  i=(i+1)%colors.length;
-  sendColor(colors[i]);
- },500);
+ stopRainbow(false);let hue=0;
+ const tick=()=>{const [r,g,b]=hslToRgb(hue,100,55);sendRGB(r,g,b);hue=(hue+3)%360};
+ tick();rainbowTimer=setInterval(tick,90);
 }
-
-function stopRainbow(){
- if(rainbowTimer)clearInterval(rainbowTimer);
- rainbowTimer=null;
- sendColor("OFF");
+function stopRainbow(turnOff=true){
+ if(rainbowTimer)clearInterval(rainbowTimer);rainbowTimer=null;
+ if(turnOff&&rgbCharacteristic)rgbCharacteristic.writeValue(new TextEncoder().encode("OFF"));
 }
 
 /* Navigation */
@@ -423,12 +489,15 @@ function recordScore(mode,score){
 function updateDashboard(){
  document.getElementById("sortBest").textContent=getBest("sort");
  document.getElementById("greenBest").textContent=getBest("green");
+ document.getElementById("reflexBest").textContent=getBest("reflex");
+ document.getElementById("memoryBest").textContent=getBest("memory");
+ document.getElementById("colorBest").textContent=getBest("color");
  document.getElementById("totalPoints").textContent=Number(localStorage.getItem("ecoPoints")||0);
 }
 
 function resetProgress(){
  if(!confirm("Reset all saved scores?"))return;
- ["best_sort","best_green","ecoPoints"].forEach(k=>localStorage.removeItem(k));
+ ["best_sort","best_green","best_reflex","best_memory","best_color","ecoPoints"].forEach(k=>localStorage.removeItem(k));
  updateDashboard();
 }
 
@@ -508,6 +577,10 @@ let lastWasteRound=[];
 let lastGreenRound=[];
 let currentQuestion=null;
 let scoreSaved=false;
+let reflexRound=0,reflexStart=0,reflexTimeout=null,reflexState="ready";
+let memorySequence=[],memoryStep=0,memoryInput=[],memoryDisplayTimer=null;
+const gamePalette=[{name:"RED",emoji:"🟥",rgb:[255,0,0]},{name:"GREEN",emoji:"🟩",rgb:[0,255,0]},{name:"BLUE",emoji:"🟦",rgb:[0,0,255]},{name:"YELLOW",emoji:"🟨",rgb:[255,220,0]}];
+let targetColor=0,colorOptions=[0,1,2,3];
 
 const screen=document.getElementById("gameScreen");
 const content=document.getElementById("gameContent");
@@ -537,24 +610,23 @@ function resetTimer(){
 
 function renderRules(){
  screen.classList.remove("playing");
+ const titles={sort:"♻️ RECYCLING SORT",green:"🌍 GREEN OR NOT?",reflex:"⚡ NEON REFLEX",memory:"🧠 MEMORY MATRIX",color:"🎨 COLOR MATCH"};
  const isSort=gameMode==="sort";
+ const descriptions={
+  sort:"Sort 10 items into the correct waste category.",
+  green:"Answer 10 shuffled environmental challenges.",
+  reflex:"Wait for the GO signal, then tap as quickly as possible. Early taps do not count.",
+  memory:"Watch the colour sequence, then repeat it. Tap to change colour and hold to submit each colour.",
+  color:"Look at the target colour, cycle through four choices, and hold to lock in your answer."
+ };
  content.innerHTML=`
- <h1>${isSort?"♻️ RECYCLING SORT":"🌍 GREEN OR NOT?"}</h1>
+ <h1>${titles[gameMode]}</h1>
  <h3>GAME INSTRUCTIONS</h3>
  <div class="instructions">
- ${isSort?`
- <p>1. Sort 10 waste items.</p>
- <p>2. Select Wet, Dry or E-Waste.</p>
- <p>3. Short press changes the selected bin.</p>
- <p>4. Long press confirms your answer.</p>
- `:`
- <p>1. Read an everyday environmental action.</p>
- <p>2. Choose Green or Not Green.</p>
- <p>3. Short press changes your answer.</p>
- <p>4. Long press confirms your answer.</p>
- `}
- <p>5. Every correct answer gives 10 points.</p>
- <p>6. Very long press exits the game.</p>
+ <p>${descriptions[gameMode]}</p>
+ <p>Quick tap = change / react. Hold = confirm.</p>
+ <p>Every successful round earns points. Best scores are saved.</p>
+ <p>Hold for about 1.8 seconds to open the exit prompt.</p>
  </div>
  <h2 id="ruleChoice">▶ START GAME</h2>
  <p class="game-status">SHORT: CHANGE • LONG: SELECT</p>`;
@@ -588,17 +660,16 @@ function startMatch(){
  score=0;
  scoreSaved=false;
  index=0;
- if(gameMode==="sort"){
-  items=makeNewRound(wasteItems,lastWasteRound);
-  lastWasteRound=[...items];
- }else{
-  roundQuestions=makeNewRound(greenQuestions,lastGreenRound);
-  lastGreenRound=[...roundQuestions];
- }
+ reflexRound=0;
  gameStage="playing";
  screen.classList.add("playing");
- if(gameMode==="sort")renderSort();
- else renderGreen();
+ if(gameMode==="sort"){
+  items=makeNewRound(wasteItems,lastWasteRound);lastWasteRound=[...items];renderSort();
+ }else if(gameMode==="green"){
+  roundQuestions=makeNewRound(greenQuestions,lastGreenRound);lastGreenRound=[...roundQuestions];renderGreen();
+ }else if(gameMode==="reflex")startReflexRound();
+ else if(gameMode==="memory")startMemoryGame();
+ else if(gameMode==="color")renderColorMatch();
 }
 
 /* Recycling Sort */
@@ -658,6 +729,55 @@ function renderOptions(options){
  });
 }
 
+function startReflexRound(){
+ if(reflexTimeout)clearTimeout(reflexTimeout);
+ if(reflexRound>=5){finishGame();return}
+ reflexState="wait";gameStage="playing";
+ content.innerHTML=`<h1>⚡ NEON REFLEX</h1><p class="game-status">ROUND ${reflexRound+1} / 5</p><div class="big-result" style="color:#ffcf5a">WAIT...</div><p>Do not press yet. Wait for the screen to say GO!</p><p>Score: ${score}</p>`;
+ const delay=1300+Math.random()*2500;
+ reflexTimeout=setTimeout(()=>{if(gameMode!=="reflex"||gameStage!=="playing")return;reflexState="go";reflexStart=performance.now();content.querySelector(".big-result").textContent="GO!";content.querySelector(".big-result").style.color="#54ffb2";content.querySelector("p:last-child").textContent="TAP NOW!"},delay);
+}
+function reflexTap(){
+ if(reflexState==="wait"){
+  clearTimeout(reflexTimeout);reflexState="early";content.innerHTML=`<h1>TOO EARLY!</h1><p>Wait for GO next time.</p><p class="game-status">HOLD TO TRY NEXT ROUND</p>`;return;
+ }
+ if(reflexState==="go"){
+  const ms=Math.round(performance.now()-reflexStart);const points=Math.max(5,Math.round(100-ms/8));score+=points;reflexRound++;reflexState="result";
+  content.innerHTML=`<h1>⚡ ${ms} ms</h1><div class="big-result">+${points} POINTS</div><p>Round ${reflexRound} of 5 complete.</p><p class="game-status">HOLD TO CONTINUE</p>`;
+ }
+}
+function startMemoryGame(){
+ memorySequence=Array.from({length:3},()=>Math.floor(Math.random()*4));memoryStep=0;memoryInput=[];showMemorySequence();
+}
+function showMemorySequence(){
+ gameStage="memoryShow";screen.classList.remove("playing");
+ const seq=memorySequence.map(i=>gamePalette[i].emoji).join("   ");
+ content.innerHTML=`<h1>🧠 MEMORY MATRIX</h1><p>MEMORISE THIS SEQUENCE</p><div style="font-size:52px;padding:28px">${seq}</div><p class="game-status">HOLD TO START RECALL</p>`;
+}
+function memoryChoose(){
+ gameStage="memoryInput";screen.classList.add("playing");selected=0;memoryStep=0;memoryInput=[];renderMemoryInput();
+}
+function renderMemoryInput(){
+ content.innerHTML=`<h1>🧠 MEMORY MATRIX</h1><p>COLOUR ${memoryStep+1} / ${memorySequence.length}</p><div style="font-size:65px">${gamePalette[selected].emoji}</div><p>${gamePalette[selected].name}</p><p class="game-status">TAP: CHANGE COLOUR • HOLD: LOCK IT IN</p>`;
+}
+function memoryConfirm(){
+ memoryInput.push(selected);
+ if(selected!==memorySequence[memoryStep]){gameStage="result";screen.classList.remove("playing");content.innerHTML=`<h1>SEQUENCE BROKEN</h1><p>You recalled ${memoryStep} of ${memorySequence.length} colours.</p><p class="game-status">HOLD TO FINISH</p>`;return}
+ memoryStep++;
+ if(memoryStep>=memorySequence.length){score+=30;gameStage="result";screen.classList.remove("playing");content.innerHTML=`<h1>🧠 PERFECT MEMORY!</h1><div class="big-result">+30 POINTS</div><p class="game-status">HOLD TO PLAY AGAIN</p>`;return}
+ selected=0;renderMemoryInput();
+}
+function renderColorMatch(){
+ gameStage="playing";screen.classList.add("playing");targetColor=Math.floor(Math.random()*gamePalette.length);selected=0;
+ const options=[...gamePalette.keys()];for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ colorOptions=options;
+ content.innerHTML=`<h1>🎨 COLOR MATCH</h1><p>FIND THIS COLOUR</p><div style="width:120px;height:120px;border-radius:24px;margin:20px auto;background:${rgbToHex(...gamePalette[targetColor].rgb)};box-shadow:0 0 35px ${rgbToHex(...gamePalette[targetColor].rgb)}88"></div><div id="colorChoice" style="font-size:60px">${gamePalette[colorOptions[selected]].emoji}</div><p id="colorName">${gamePalette[colorOptions[selected]].name}</p><p class="game-status">TAP: CHANGE • HOLD: SELECT</p><p>Score: ${score}</p>`;
+}
+function confirmColorMatch(){
+ if(colorOptions[selected]===targetColor){score+=10;showResult(true,"You matched the target colour!")}
+ else showResult(false,"The correct colour was "+gamePalette[targetColor].name+".");
+}
+
 function showResult(correct,message){
  gameStage="result";
  screen.classList.remove("playing");
@@ -672,13 +792,17 @@ function showResult(correct,message){
 function nextQuestion(){
  index++;
  if(gameMode==="sort")renderSort();
- else renderGreen();
+ else if(gameMode==="green")renderGreen();
+ else if(gameMode==="color"){
+  if(index>=10)finishGame();else renderColorMatch();
+ }
 }
 
 function finishGame(){
  gameStage="finished";
  screen.classList.remove("playing");
  saveCurrentScore();
+ if(reflexTimeout)clearTimeout(reflexTimeout);
  content.innerHTML=`
  <h1>🏆 GAME COMPLETE!</h1>
  <div class="big-result">${score} POINTS</div>
@@ -726,15 +850,9 @@ function updateHoldTimer(seconds){
  value.textContent=seconds.toFixed(1)+"s";
  fill.style.width=Math.min(seconds/3*100,100)+"%";
 
- if(seconds<1){
-  label.textContent="Holding... Short press at 1 second";
- }else if(seconds<2){
-  label.textContent="SHORT PRESS ZONE — release to move";
- }else if(seconds<2.8){
-  label.textContent="LONG PRESS ZONE — release to confirm";
- }else{
-  label.textContent="VERY LONG PRESS ZONE — release to exit";
- }
+ if(seconds<0.7)label.textContent="Quick tap = move / react";
+ else if(seconds<1.8)label.textContent="Hold zone = confirm";
+ else label.textContent="Exit prompt zone — release to ask YES / NO";
 }
 
 function handleBLEEvent(event){
@@ -755,41 +873,38 @@ function handleBLEEvent(event){
 
 function handleNext(){
  if(!gameMode)return;
-
- if(gameStage==="rules"){
-  selected=selected===0?1:0;
-  const choice=document.getElementById("ruleChoice");
-  if(choice)choice.textContent=selected===0?"▶ START GAME":"▶ BACK TO ARCADE";
- }
- else if(gameStage==="playing"){
-  const count=gameMode==="sort"?3:2;
-  selected=(selected+1)%count;
-  const options=gameMode==="sort"?["Wet","Dry","E-Waste"]:currentQuestion.options;
-  renderOptions(options);
- }
+ if(gameMode==="reflex"&&gameStage==="playing"){reflexTap();return}
+ if(gameStage==="rules"){selected=selected===0?1:0;const c=document.getElementById("ruleChoice");if(c)c.textContent=selected===0?"▶ START GAME":"▶ BACK TO ARCADE";return}
+ if(gameStage==="playing"){
+  if(gameMode==="sort"){selected=(selected+1)%3;renderOptions(["Wet","Dry","E-Waste"])}
+  else if(gameMode==="green"){selected=(selected+1)%2;renderOptions(currentQuestion.options)}
+  else if(gameMode==="color"){selected=(selected+1)%colorOptions.length;document.getElementById("colorChoice").textContent=gamePalette[colorOptions[selected]].emoji;document.getElementById("colorName").textContent=gamePalette[colorOptions[selected]].name}
+  else if(gameMode==="memory"&&gameStage==="memoryInput"){selected=(selected+1)%gamePalette.length;renderMemoryInput()}
+ }else if(gameStage==="memoryInput"){selected=(selected+1)%gamePalette.length;renderMemoryInput()}
 }
-
 function handleConfirm(){
  if(!gameMode)return;
-
- if(gameStage==="rules"){
-  if(selected===0)startMatch();
-  else closeGame();
+ if(gameStage==="rules"){if(selected===0)startMatch();else closeGame();return}
+ if(gameMode==="memory"&&gameStage==="memoryShow"){memoryChoose();return}
+ if(gameMode==="memory"&&gameStage==="memoryInput"){memoryConfirm();return}
+ if(gameMode==="reflex"){
+  if(reflexState==="early"||reflexState==="result"){if(reflexRound>=5)finishGame();else startReflexRound();return}
+  if(reflexState==="wait"){return}
  }
- else if(gameStage==="playing"){
+ if(gameStage==="playing"){
   if(gameMode==="sort")confirmSort();
-  else confirmGreen();
+  else if(gameMode==="green")confirmGreen();
+  else if(gameMode==="color")confirmColorMatch();
  }
  else if(gameStage==="result"){
-  nextQuestion();
+  if(gameMode==="memory")finishGame();else nextQuestion();
  }
- else if(gameStage==="finished"){
-  startMatch();
- }
+ else if(gameStage==="finished")startMatch();
 }
 
 loadMission();
 updateDashboard();
+pickerChanged(false);
 </script>
 </body>
 </html>
