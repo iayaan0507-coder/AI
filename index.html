@@ -10,26 +10,32 @@
 *{box-sizing:border-box}
 body{
  margin:0;
- font-family:Arial,sans-serif;
- color:white;
- background:radial-gradient(circle at top,#1a2850,#080d1c 70%);
+ font-family:Inter,Segoe UI,Arial,sans-serif;
+ color:#f4f7ff;
+ background:linear-gradient(-45deg,#080d19,#111b35,#102c38,#19152f,#0b1b2b);
+ background-size:400% 400%;
+ animation:ambientGradient 24s ease-in-out infinite;
 }
 header{
- text-align:center;padding:22px 12px;
- background:#101a32;border-bottom:1px solid #345078;
+ text-align:center;padding:25px 12px;
+ background:rgba(7,13,27,.76);border-bottom:1px solid #8aa4c533;
+ backdrop-filter:blur(16px);
 }
-header h1{color:#00e5ff;margin:0;text-shadow:0 0 15px #00dfff}
-header p{color:#aab8d4}
+header h1{color:#eaf7ff;margin:0;letter-spacing:2px;text-shadow:0 0 22px #31c9e766}
+header p{color:#9eafc9}
 nav{
  display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
- padding:13px;background:#0d1529;position:sticky;top:0;z-index:5;
+ padding:13px;background:rgba(8,14,29,.82);border-bottom:1px solid #8aa4c522;
+ backdrop-filter:blur(16px);position:sticky;top:0;z-index:5;
 }
 button{
- border:0;border-radius:12px;padding:12px 17px;
- font-weight:bold;color:white;background:#26395e;cursor:pointer;
+ border:1px solid #9bb4d52b;border-radius:11px;padding:12px 17px;
+ font-weight:650;letter-spacing:.2px;color:#f5f8ff;
+ background:linear-gradient(135deg,#26344d,#1a2740);cursor:pointer;
+ transition:transform .18s ease,border-color .18s ease,filter .18s ease;
 }
-button:hover{filter:brightness(1.2)}
-nav button.active{background:linear-gradient(90deg,#008cbb,#853de0)}
+button:hover{filter:brightness(1.18);transform:translateY(-1px);border-color:#8bd9ed88}
+nav button.active{background:linear-gradient(110deg,#176b83,#51417d);border-color:#83d9e977}
 main{max-width:1100px;margin:auto;padding:20px 14px 60px}
 section{display:none}
 section.active{display:block}
@@ -68,14 +74,17 @@ footer{text-align:center;padding:25px;color:#8192b2}
 #gameScreen{
  display:none;position:fixed;inset:0;z-index:20;
  overflow:auto;padding:15px;
- background:linear-gradient(135deg,#102e57,#30205d,#101c3c);
+ background:linear-gradient(-45deg,#091321,#172b48,#26304e,#123a40,#17152e);
+ background-size:400% 400%;animation:ambientGradient 20s ease-in-out infinite;
 }
 #gameScreen.visible{display:block}
 #gameScreen.sortTheme{
- background:linear-gradient(135deg,#075b43,#164c72,#10223c);
+ background-image:linear-gradient(-45deg,#0c2025,#123d3b,#1b3548,#102331,#172b3b);
+ background-size:400% 400%;
 }
 #gameScreen.greenTheme{
- background:linear-gradient(135deg,#07552f,#126b65,#172b50);
+ background-image:linear-gradient(-45deg,#10251f,#123b3c,#1a3446,#18253c,#102b32);
+ background-size:400% 400%;
 }
 .game-box{
  width:min(850px,100%);margin:15px auto;
@@ -111,6 +120,42 @@ footer{text-align:center;padding:25px;color:#8192b2}
 }
 #gameScreen.playing{cursor:none;user-select:none}
 #gameScreen.playing button{pointer-events:none}
+
+/* Exit confirmation */
+#exitPopup{
+ display:none;position:fixed;inset:0;z-index:30;
+ align-items:center;justify-content:center;padding:18px;
+ background:#020611d9;backdrop-filter:blur(7px);
+}
+#exitPopup.show{display:flex}
+.exit-box{
+ width:min(410px,100%);padding:27px 22px;text-align:center;
+ border-radius:23px;background:linear-gradient(145deg,#172b50,#10172e);
+ border:2px solid #00e5ff;box-shadow:0 0 35px #00e5ff55;
+ animation:exitPop .18s ease-out;
+}
+.exit-box h2{margin-top:0;color:#00e5ff}
+.exit-box p{margin:9px 0}
+.exit-actions{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.exit-actions button{min-width:110px;padding:13px 20px}
+.exit-yes{background:linear-gradient(90deg,#079e68,#25c77b)}
+.exit-no{background:linear-gradient(90deg,#a83251,#d34b70)}
+#gameScreen.playing #exitPopup button{pointer-events:auto}
+@keyframes exitPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+@keyframes ambientGradient{
+ 0%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+ 100%{background-position:0% 50%}
+}
+@keyframes heroDrift{
+ 0%,100%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+}
+@media(prefers-reduced-motion:reduce){
+ body,#gameScreen,.hero{animation:none!important}
+ button,.tile{transition:none!important}
+}
+
 @media(max-width:600px){
  nav{position:static}
  nav button{flex:1 1 40%}
@@ -256,6 +301,18 @@ footer{text-align:center;padding:25px;color:#8192b2}
    <p id="timerLabel">Waiting for BOOT button...</p>
   </div>
  </div>
+
+ <div id="exitPopup" role="dialog" aria-modal="true" aria-labelledby="exitTitle">
+  <div class="exit-box">
+   <h2 id="exitTitle">🚪 EXIT THE GAME?</h2>
+   <p>Do you really want to leave this game?</p>
+   <p>Your current score will be saved.</p>
+   <div class="exit-actions">
+    <button class="exit-yes" onclick="confirmExit(true)">YES</button>
+    <button class="exit-no" onclick="confirmExit(false)">NO</button>
+   </div>
+  </div>
+ </div>
 </div>
 
 <script>
@@ -335,6 +392,7 @@ function stopRainbow(){
 function hideGame(){
  gameMode=null;
  gameStage="closed";
+ document.getElementById("exitPopup").classList.remove("show");
  const s=document.getElementById("gameScreen");
  s.className="";
  s.style.display="none";
@@ -405,7 +463,16 @@ const wasteItems=[
  {name:"Apple Core",type:"Wet"},
  {name:"Clean Plastic Bottle",type:"Dry"},
  {name:"Old Mobile Phone",type:"E-Waste"},
- {name:"Tea Leaves",type:"Wet"}
+ {name:"Tea Leaves",type:"Wet"},
+ {name:"Eggshells",type:"Wet"},
+ {name:"Empty Glass Bottle",type:"Dry"},
+ {name:"Aluminium Can",type:"Dry"},
+ {name:"Old Remote Control",type:"E-Waste"},
+ {name:"Used Paper Towel",type:"Wet"},
+ {name:"Old Earphones",type:"E-Waste"},
+ {name:"Clean Tin Can",type:"Dry"},
+ {name:"Fruit Peels",type:"Wet"},
+ {name:"Damaged USB Cable",type:"E-Waste"}
 ];
 
 const greenQuestions=[
@@ -418,7 +485,16 @@ const greenQuestions=[
  {q:"Burning waste in an open area.",options:["Green 🌱","Not Green ❌"],answer:1},
  {q:"Separating recyclable waste.",options:["Green 🌱","Not Green ❌"],answer:0},
  {q:"Wasting food every day.",options:["Green 🌱","Not Green ❌"],answer:1},
- {q:"Using a bicycle for a short journey when practical.",options:["Green 🌱","Not Green ❌"],answer:0}
+ {q:"Using a bicycle for a short journey when practical.",options:["Green 🌱","Not Green ❌"],answer:0},
+ {q:"Taking a reusable bag while shopping.",options:["Green 🌱","Not Green ❌"],answer:0},
+ {q:"Leaving electronic devices switched on when not in use.",options:["Green 🌱","Not Green ❌"],answer:1},
+ {q:"Collecting rainwater for plants.",options:["Green 🌱","Not Green ❌"],answer:0},
+ {q:"Pouring cooking oil into a storm drain.",options:["Green 🌱","Not Green ❌"],answer:1},
+ {q:"Sharing or donating things that are still usable.",options:["Green 🌱","Not Green ❌"],answer:0},
+ {q:"Keeping the refrigerator door open for a long time.",options:["Green 🌱","Not Green ❌"],answer:1},
+ {q:"Using a refillable water bottle instead of buying single-use bottles.",options:["Green 🌱","Not Green ❌"],answer:0},
+ {q:"Putting batteries in the regular wet-waste bin.",options:["Green 🌱","Not Green ❌"],answer:1},
+ {q:"Walking for a short trip when it is safe and practical.",options:["Green 🌱","Not Green ❌"],answer:0}
 ];
 
 let gameMode=null;
@@ -427,7 +503,11 @@ let selected=0;
 let score=0;
 let index=0;
 let items=[];
+let roundQuestions=[];
+let lastWasteRound=[];
+let lastGreenRound=[];
 let currentQuestion=null;
+let scoreSaved=false;
 
 const screen=document.getElementById("gameScreen");
 const content=document.getElementById("gameContent");
@@ -441,8 +521,8 @@ function openGame(mode){
  gameStage="rules";
  selected=0;
  score=0;
+ scoreSaved=false;
  index=0;
- items=[...wasteItems].sort(()=>Math.random()-.5);
  screen.style.display="block";
  screen.className="visible "+(mode==="sort"?"sortTheme":"greenTheme");
  resetTimer();
@@ -480,10 +560,41 @@ function renderRules(){
  <p class="game-status">SHORT: CHANGE • LONG: SELECT</p>`;
 }
 
+function makeNewRound(pool, previousRound){
+ const shuffled=[...pool];
+ for(let i=shuffled.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+ }
+ let round=shuffled.slice(0,10);
+
+ // If the same ten items/questions are picked twice in a row,
+ // replace one with an unused one so the next round is genuinely different.
+ if(previousRound.length===10 && round.every(item=>previousRound.includes(item))){
+  const replacement=shuffled.find(item=>!round.includes(item));
+  if(replacement)round[9]=replacement;
+ }
+
+ // Randomize the order of this round as well.
+ for(let i=round.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [round[i],round[j]]=[round[j],round[i]];
+ }
+ return round;
+}
+
 function startMatch(){
  selected=0;
  score=0;
+ scoreSaved=false;
  index=0;
+ if(gameMode==="sort"){
+  items=makeNewRound(wasteItems,lastWasteRound);
+  lastWasteRound=[...items];
+ }else{
+  roundQuestions=makeNewRound(greenQuestions,lastGreenRound);
+  lastGreenRound=[...roundQuestions];
+ }
  gameStage="playing";
  screen.classList.add("playing");
  if(gameMode==="sort")renderSort();
@@ -516,13 +627,13 @@ function confirmSort(){
 
 /* Green or Not */
 function renderGreen(){
- if(index>=greenQuestions.length){finishGame();return}
+ if(index>=roundQuestions.length){finishGame();return}
  selected=0;
  gameStage="playing";
- currentQuestion=greenQuestions[index];
+ currentQuestion=roundQuestions[index];
  content.innerHTML=`
  <h1>🌍 GREEN OR NOT?</h1>
- <p class="game-status">CHALLENGE ${index+1} / ${greenQuestions.length}</p>
+ <p class="game-status">CHALLENGE ${index+1} / ${roundQuestions.length}</p>
  <div style="font-size:55px">🌱</div>
  <h2>${currentQuestion.q}</h2>
  <div id="options"></div>
@@ -567,12 +678,38 @@ function nextQuestion(){
 function finishGame(){
  gameStage="finished";
  screen.classList.remove("playing");
- recordScore(gameMode,score);
+ saveCurrentScore();
  content.innerHTML=`
  <h1>🏆 GAME COMPLETE!</h1>
  <div class="big-result">${score} POINTS</div>
  <p>Fantastic work! Keep helping the planet.</p>
  <p class="game-status">LONG PRESS: PLAY AGAIN<br>VERY LONG PRESS: EXIT</p>`;
+}
+
+function saveCurrentScore(){
+ if(!gameMode || scoreSaved)return;
+ recordScore(gameMode,score);
+ scoreSaved=true;
+}
+
+function showExitConfirmation(){
+ if(!gameMode || gameStage==="closed")return;
+ document.getElementById("exitPopup").classList.add("show");
+}
+
+function confirmExit(yes){
+ const popup=document.getElementById("exitPopup");
+ if(!popup.classList.contains("show"))return;
+
+ popup.classList.remove("show");
+
+ if(!yes){
+  // Resume exactly where the player left off.
+  return;
+ }
+
+ saveCurrentScore();
+ closeGame();
 }
 
 function closeGame(){
@@ -608,9 +745,12 @@ function handleBLEEvent(event){
   return;
  }
 
+ // Ignore game commands until the player answers the exit prompt.
+ if(document.getElementById("exitPopup").classList.contains("show"))return;
+
  if(value==="SHORT")handleNext();
  else if(value==="LONG")handleConfirm();
- else if(value==="VERY_LONG")closeGame();
+ else if(value==="VERY_LONG")showExitConfirmation();
 }
 
 function handleNext(){
